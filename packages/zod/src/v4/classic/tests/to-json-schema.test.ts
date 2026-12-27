@@ -4035,6 +4035,18 @@ test("object required keys preserve shape order and direction", () => {
   expect(Object.getOwnPropertySymbols(input.properties!)).toEqual([]);
 });
 
+test("input JSON schema does not revisit lazy children to strip absent metadata", () => {
+  const value = z.string();
+  const resolve = vi.fn(() => value);
+  const shared = z.lazy(resolve);
+  const child = z.object({ shared });
+  const schema = z.object({ child, shared });
+
+  const json = z.toJSONSchema(schema, { io: "input" });
+  expect(json.properties?.shared).toMatchObject({ type: "string" });
+  expect(resolve).toHaveBeenCalledTimes(1);
+});
+
 test("strip output-side examples from input JSON schema for codec", () => {
   const codec = z
     .codec(z.string(), z.number(), { decode: (s) => Number(s), encode: (n) => String(n) })
