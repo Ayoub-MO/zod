@@ -279,7 +279,7 @@ export function processSchema<T extends schemas.$ZodType>(
   const meta = ctx.metadataRegistry.get(schema);
   if (meta) assignProps(result.schema, meta);
 
-  if (ctx.io === "input" && isTransforming(schema)) {
+  if (ctx.io === "input" && ("examples" in result.schema || "default" in result.schema) && isTransforming(schema)) {
     // examples/defaults only apply to output type of pipe
     delete result.schema.examples;
     delete result.schema.default;
